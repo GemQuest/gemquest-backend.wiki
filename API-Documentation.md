@@ -35,6 +35,8 @@ The GemQuest Backend API allows clients to interact with the backend services of
 
 ## **Authentication**
 
+For detailed information on roles and permissions, refer to the [Permission Matrix](Permission-Matrix).
+
 ### **Register a New User**
 
 **Endpoint:**
