@@ -36,6 +36,7 @@ To get started with the GemQuest backend, visit the [Getting Started](Getting-St
 - **[Getting Started](Getting-Started)**: Setup instructions and installation guide.
 - **[Project Structure](Project-Structure)**: Overview of the codebase and directory layout.
 - **[API Documentation](API-Documentation)**: Detailed information on available API endpoints.
+- **[Permission Matrix](Permission-Matrix)**: Overview of the roles and permissions.
 - **[Database Models](Database-Models)**: Information about the Prisma data models and relationships.
 - **[Development Guidelines](Development-Guidelines)**: Coding standards, commit conventions, and contribution guidelines.
 - **[Testing](Testing)**: Instructions on running tests and writing new ones.
