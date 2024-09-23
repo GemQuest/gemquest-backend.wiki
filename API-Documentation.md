@@ -35,7 +35,6 @@ The GemQuest Backend API allows clients to interact with the backend services of
 
 ## **Authentication**
 
-For detailed information on roles and permissions, refer to the [Permission Matrix](Permission-Matrix).
 
 ### **Register a New User**
 
@@ -265,6 +264,8 @@ The API uses standard HTTP status codes to indicate the success or failure of a 
 ---
 
 ## **Authentication and Authorization**
+
+For detailed information on roles and permissions, refer to the [Permission Matrix](Permission-Matrix).
 
 ### **JWT Authentication**
 
