@@ -102,7 +102,7 @@ We welcome contributions from developers of all skill levels. To get started, pl
 
 ## **License**
 
-This project is licensed under the [Apache License 2.0](LICENSE).
+This project is licensed under the [Apache License 2.0](https://github.com/GemQuest/gemquest-backend?tab=Apache-2.0-1-ov-file).
 
 ---
 
