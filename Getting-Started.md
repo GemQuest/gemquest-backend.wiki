@@ -1,3 +1,7 @@
+Here’s the updated **Getting Started** guide with the explanation of the `docker exec -it gemquest-postgres psql -U postgres` command:
+
+---
+
 # **Getting Started**
 
 Welcome to the **GemQuest Backend** documentation! This guide will help you set up the GemQuest backend on your local machine for development and testing purposes.
@@ -17,6 +21,9 @@ Welcome to the **GemQuest Backend** documentation! This guide will help you set 
    - [7. Start the Development Server](#7-start-the-development-server)
    - [8. Verify the Server is Running](#8-verify-the-server-is-running)
 3. [Using Docker (Optional)](#using-docker-optional)
+   - [1. Build and Start the Containers](#1-build-and-start-the-containers)
+   - [2. Access the PostgreSQL Database via Docker](#2-access-the-postgresql-database-via-docker)
+   - [3. Stop the Containers](#3-stop-the-containers)
 4. [Available Scripts](#available-scripts)
 5. [Troubleshooting](#troubleshooting)
 6. [Next Steps](#next-steps)
@@ -133,9 +140,19 @@ docker-compose up --build
 
 This command will build the Docker images and start the containers for both the application and the PostgreSQL database.
 
-### **2. Access the Application**
+### **2. Access the PostgreSQL Database via Docker**
 
-The application should be accessible at `http://localhost:3000`.
+Once your PostgreSQL container is running, you can access the PostgreSQL command line interface inside the Docker container with the following command:
+
+```bash
+docker exec -it gemquest-postgres psql -U postgres
+```
+
+- **`docker exec -it`**: This command allows you to run commands inside a running Docker container.
+- **`gemquest-postgres`**: This is the name of the PostgreSQL container defined in your `docker-compose.yml` file.
+- **`psql -U postgres`**: This command opens the PostgreSQL shell as the `postgres` user.
+
+Once inside the PostgreSQL shell, you can interact with the database, run SQL queries, or inspect the tables created by Prisma.
 
 ### **3. Stop the Containers**
 
