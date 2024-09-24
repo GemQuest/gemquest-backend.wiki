@@ -1,7 +1,3 @@
-Here’s the updated **Getting Started** guide with the explanation of the `docker exec -it gemquest-postgres psql -U postgres` command:
-
----
-
 # **Getting Started**
 
 Welcome to the **GemQuest Backend** documentation! This guide will help you set up the GemQuest backend on your local machine for development and testing purposes.
