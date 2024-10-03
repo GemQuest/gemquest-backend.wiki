@@ -1,315 +1,341 @@
-# **Getting Started**
+# Getting Started
 
-Welcome to the **GemQuest Backend** documentation! This guide will help you set up the GemQuest backend on your local machine for development and testing purposes.
+Bienvenue dans le guide de démarrage rapide de GemQuest Backend. Ce guide vous expliquera comment configurer et exécuter le backend localement, soit en utilisant **Docker**, soit sans Docker.
 
----
+## Table des Matières
 
-## **Table of Contents**
-
-1. [Prerequisites](#prerequisites)
-2. [Installation Steps](#installation-steps)
-   - [1. Clone the Repository](#1-clone-the-repository)
-   - [2. Navigate to the Project Directory](#2-navigate-to-the-project-directory)
-   - [3. Install Dependencies](#3-install-dependencies)
-   - [4. Set Up Environment Variables](#4-set-up-environment-variables)
-   - [5. Run Database Migrations](#5-run-database-migrations)
-   - [6. Generate Prisma Client](#6-generate-prisma-client)
-   - [7. Start the Development Server](#7-start-the-development-server)
-   - [8. Verify the Server is Running](#8-verify-the-server-is-running)
-3. [Using Docker (Optional)](#using-docker-optional)
-   - [1. Build and Start the Containers](#1-build-and-start-the-containers)
-   - [2. Access the PostgreSQL Database via Docker](#2-access-the-postgresql-database-via-docker)
-   - [3. Stop the Containers](#3-stop-the-containers)
-4. [Available Scripts](#available-scripts)
-5. [Troubleshooting](#troubleshooting)
-6. [Next Steps](#next-steps)
+1. [Prérequis](#prérequis)
+2. [Cloner le Répertoire](#cloner-le-répertoire)
+3. [Configuration des Variables d'Environnement](#configuration-des-variables-denvironnement)
+4. [Utilisation avec Docker](#utilisation-avec-docker)
+    - [a. Construire et Démarrer les Services](#a-construire-et-démarrer-les-services)
+    - [b. Appliquer les Migrations et Seeder la Base de Données](#b-appliquer-les-migrations-et-seeder-la-base-de-donnees)
+    - [c. Accéder à l'Application](#c-acceder-a-lapplication)
+5. [Utilisation sans Docker](#utilisation-sans-docker)
+    - [a. Installer les Dépendances](#a-installer-les-dependances)
+    - [b. Configurer PostgreSQL Localement](#b-configurer-postgresql-localement)
+    - [c. Appliquer les Migrations et Seeder la Base de Données](#c-appliquer-les-migrations-et-seeder-la-base-de-donnees-1)
+    - [d. Démarrer le Serveur de Développement](#d-demarrer-le-serveur-de-developpement)
+6. [Exécuter les Tests (Optionnel)](#executer-les-tests-optionnel)
+7. [Dépannage](#depotage)
+8. [Résumé](#resume)
 
 ---
 
-## **Prerequisites**
+## Prérequis
 
-Before you begin, ensure you have the following software installed on your system:
+Avant de commencer, assurez-vous d'avoir installé les éléments suivants sur votre machine :
 
-- **Node.js**: Version 18.x
-  - [Download Node.js](https://nodejs.org/en/download/)
-- **npm**: Version 8.x (comes with Node.js)
-- **PostgreSQL**: Version 13 or higher
-  - [Download PostgreSQL](https://www.postgresql.org/download/)
-- **Git**: For cloning the repository
-  - [Download Git](https://git-scm.com/downloads)
-- **Docker** and **Docker Compose** (Optional)
-  - [Download Docker](https://www.docker.com/get-started)
+- **[Docker](https://docs.docker.com/get-docker/)** & **[Docker Compose](https://docs.docker.com/compose/install/)**
+- **[Git](https://git-scm.com/downloads)**
+- **[Node.js](https://nodejs.org/en/download/)** (pour l'utilisation sans Docker)
+- **[PostgreSQL](https://www.postgresql.org/download/)** (pour l'utilisation sans Docker)
 
 ---
 
-## **Installation Steps**
+## Cloner le Répertoire
 
-### **1. Clone the Repository**
-
-Clone the GemQuest-backend repository from GitHub:
+Clonez le dépôt GitHub de GemQuest Backend et naviguez dans le répertoire du projet :
 
 ```bash
-git clone https://github.com/your-organization/GemQuest-backend.git
+git clone https://github.com/votre-utilisateur/gemquest-backend.git
+cd gemquest-backend
 ```
 
-### **2. Navigate to the Project Directory**
+---
 
-Change your current directory to the project folder:
+## Configuration des Variables d'Environnement
 
-```bash
-cd GemQuest-backend
+Le backend nécessite des variables d'environnement pour fonctionner correctement. Créez les fichiers `.env` nécessaires.
+
+### a. Créer les Fichiers `.env`
+
+- **Environnement de Production (`.env.production`)**
+
+    ```env
+    NODE_ENV=production
+    DATABASE_URL=postgresql://postgres:4LUqOgI6yUNUlX22DHMb@db:5432/gemquest
+    JWT_SECRET=your_jwt_secret
+    GEMQUEST_ADMIN_PASS=your_admin_password
+    PROJECT_URL=http://localhost:3000
+    SMTP_HOST=smtp.yourprovider.com
+    SMTP_PORT=465
+    SMTP_SECURE=true
+    SMTP_USER=your_email@yourprovider.com
+    SMTP_PASS=your_smtp_password
+    ```
+
+- **Environnement de Développement (`.env.development`)**
+
+    ```env
+    NODE_ENV=development
+    DATABASE_URL=postgresql://postgres:4LUqOgI6yUNUlX22DHMb@db:5432/gemquest
+    JWT_SECRET=your_jwt_secret
+    GEMQUEST_ADMIN_PASS=your_admin_password
+    PROJECT_URL=http://localhost:3000
+    SMTP_HOST=smtp.yourprovider.com
+    SMTP_PORT=465
+    SMTP_SECURE=true
+    SMTP_USER=your_email@yourprovider.com
+    SMTP_PASS=your_smtp_password
+    ```
+
+### b. Sécuriser les Variables d'Environnement
+
+Assurez-vous que les fichiers `.env` sont **exclus** du contrôle de version en ajoutant les lignes suivantes à votre `.gitignore` :
+
+```gitignore
+# .gitignore
+.env*
 ```
 
-### **3. Install Dependencies**
+---
 
-Install the required Node.js dependencies:
+## Utilisation avec Docker
+
+Docker simplifie le déploiement en conteneurisant l'application et ses dépendances.
+
+### a. Construire et Démarrer les Services
+
+1. **Construire et Démarrer les Containers**
+
+    Dans le répertoire racine du projet, exécutez :
+
+    ```bash
+    docker-compose up --build
+    ```
+
+    - **Flags :**
+      - `--build` : Reconstruit les images Docker.
+      - `-d` : (Optionnel) Exécute les containers en mode détaché.
+
+2. **Vérifier les Services**
+
+    - **Application Backend :** Accessible sur [http://localhost:3000](http://localhost:3000)
+    - **Base de Données PostgreSQL :** Accessible sur le port `5432`
+
+### b. Appliquer les Migrations et Seeder la Base de Données
+
+Après avoir démarré les services Docker, appliquez les migrations et seeders.
+
+1. **Appliquer les Migrations**
+
+    ```bash
+    docker-compose exec app npm run migrate:dev
+    ```
+
+2. **Seeder la Base de Données**
+
+    ```bash
+    docker-compose exec app npm run seed
+    ```
+
+### c. Accéder à l'Application
+
+L'application devrait maintenant être en cours d'exécution sur [http://localhost:3000](http://localhost:3000). Vous pouvez utiliser des outils comme **Postman** ou **Insomnia** pour interagir avec les endpoints API.
+
+---
+
+## Utilisation sans Docker
+
+Si vous préférez exécuter l'application directement sur votre machine sans conteneurs Docker.
+
+### a. Installer les Dépendances
+
+Assurez-vous que Node.js est installé, puis installez les dépendances du projet :
 
 ```bash
 npm install
 ```
 
-### **4. Set Up Environment Variables**
+### b. Configurer PostgreSQL Localement
 
-Copy the example environment file and rename it to `.env.development`:
+1. **Installer PostgreSQL**
 
-```bash
-cp .env.development.example .env.development
-```
+    Suivez les instructions d'installation pour votre système d'exploitation depuis [PostgreSQL Downloads](https://www.postgresql.org/download/).
 
-Open `.env.development` in your preferred text editor and update the environment variables as needed:
+2. **Créer la Base de Données**
 
-- **`JWT_SECRET`**: A secret key for JWT token signing (e.g., `your_jwt_secret`)
-- **`DATABASE_URL`**: Your PostgreSQL connection string (e.g., `postgresql://username:password@localhost:5432/gemquest`)
+    Connectez-vous à PostgreSQL et créez la base de données :
 
-Example `.env.development`:
+    ```sql
+    CREATE DATABASE gemquest;
+    ```
 
-```env
-JWT_SECRET=your_jwt_secret
-DATABASE_URL=postgresql://postgres:yourpassword@localhost:5432/gemquest
-```
+3. **Configurer les Variables d'Environnement**
 
-### **5. Run Database Migrations**
+    Assurez-vous que `DATABASE_URL` dans vos fichiers `.env.development` pointe vers votre instance PostgreSQL locale.
 
-Initialize the database and apply migrations using Prisma:
+    Exemple :
 
-```bash
-npm run migrate:dev
-```
+    ```env
+    DATABASE_URL=postgresql://postgres:4LUqOgI6yUNUlX22DHMb@localhost:5432/gemquest
+    ```
 
-This command will create the necessary tables in your PostgreSQL database based on the Prisma schema.
+### c. Appliquer les Migrations et Seeder la Base de Données
 
-### **6. Generate Prisma Client**
-
-Generate the Prisma client to enable type-safe database access:
-
-```bash
-npm run generate
-```
-
-### **7. Start the Development Server**
-
-Start the server in development mode:
-
-```bash
-npm run dev
-```
-
-The server should now be running at `http://localhost:3000`.
-
-### **8. Verify the Server is Running**
-
-You can test if the server is running by sending a request to one of the endpoints. For example, use `curl` or a tool like Postman to test the health check endpoint or the authentication endpoints.
-
----
-
-## **Using Docker (Optional)**
-
-If you prefer to use Docker and Docker Compose to run the application and the database, follow these steps:
-
-### **1. Build and Start the Containers**
-
-Ensure Docker is running on your machine, then execute:
-
-```bash
-docker-compose up --build
-```
-
-This command will build the Docker images and start the containers for both the application and the PostgreSQL database.
-
-### **2. Access the PostgreSQL Database via Docker**
-
-Once your PostgreSQL container is running, you can access the PostgreSQL command line interface inside the Docker container with the following command:
-
-```bash
-docker exec -it gemquest-postgres psql -U postgres
-```
-
-- **`docker exec -it`**: This command allows you to run commands inside a running Docker container.
-- **`gemquest-postgres`**: This is the name of the PostgreSQL container defined in your `docker-compose.yml` file.
-- **`psql -U postgres`**: This command opens the PostgreSQL shell as the `postgres` user.
-
-Once inside the PostgreSQL shell, you can interact with the database, run SQL queries, or inspect the tables created by Prisma.
-
-### **3. Stop the Containers**
-
-To stop the running containers, press `CTRL+C` in the terminal where `docker-compose` is running, or execute:
-
-```bash
-docker-compose down
-```
-
----
-
-## **Available Scripts**
-
-Here are some useful scripts defined in the `package.json` file:
-
-- **Build the application**
-
-  ```bash
-  npm run build
-  ```
-
-- **Start the application in production mode**
-
-  ```bash
-  npm start
-  ```
-
-- **Run the application in development mode**
-
-  ```bash
-  npm run dev
-  ```
-
-- **Run database migrations**
-
-  - Development:
+1. **Appliquer les Migrations**
 
     ```bash
     npm run migrate:dev
     ```
 
-  - Production:
+2. **Seeder la Base de Données**
 
     ```bash
-    npm run migrate:prod
+    npm run seed
     ```
 
-- **Generate Prisma client**
+### d. Démarrer le Serveur de Développement
 
-  ```bash
-  npm run generate
-  ```
+Lancez le serveur en mode développement :
 
-- **Run ESLint for code linting**
-
-  ```bash
-  npm run lint
-  ```
-
-- **Automatically fix linting issues**
-
-  ```bash
-  npm run lint:fix
-  ```
-
-- **Format code with Prettier**
-
-  ```bash
-  npm run format
-  ```
-
----
-
-## **Troubleshooting**
-
-### **Common Issues**
-
-- **Port Already in Use**
-
-  If port `3000` is already in use, you can change the port in the `server.ts` file or stop the process occupying the port.
-
-- **Database Connection Errors**
-
-  - Ensure that your PostgreSQL server is running.
-  - Verify that the `DATABASE_URL` in your `.env.development` file is correct.
-  - Check that your database user has the necessary permissions.
-
-- **Missing Dependencies**
-
-  If you encounter errors about missing packages, ensure you've run:
-
-  ```bash
-  npm install
-  ```
-
-### **Getting Help**
-
-- **Logs**
-
-  Check the server logs in the terminal for error messages. The Fastify server is configured to output detailed logs during development.
-
-- **Support**
-
-  If you need assistance, please open an issue in the repository or contact the maintainers.
-
----
-
-## **Next Steps**
-
-- **Explore the API Endpoints**
-
-  Refer to the [API Documentation](API-Documentation) to learn about the available endpoints and how to interact with them.
-
-- **Set Up the Frontend**
-
-  If you're working with the frontend components (e.g., `GemQuest-client-hub`), set them up to interact with the backend API.
-
-- **Contribute to the Project**
-
-  If you're interested in contributing, please read the [Contribution Guidelines](Contribution-Guidelines) for information on our development process.
-
----
-
-## **Additional Information**
-
-### **Project Structure Overview**
-
-```
-GemQuest-backend/
-├── dist/                    # Compiled output folder
-├── node_modules/            # Node.js modules
-├── prisma/                  # Prisma schema and migrations
-│   └── schema.prisma        # Prisma data model
-├── src/                     # Source code
-│   ├── @types/              # Custom type declarations
-│   ├── plugins/             # Fastify plugins
-│   ├── routes/              # Route handlers
-│   ├── utils/               # Utility functions
-│   └── server.ts            # Main server file
-├── .env.development         # Environment variables for development
-├── .env.production          # Environment variables for production
-├── package.json             # NPM configuration
-├── tsconfig.json            # TypeScript configuration
-└── README.md                # Project documentation
+```bash
+npm run dev
 ```
 
-### **Key Technologies**
-
-- **Fastify**: Fast and low-overhead web framework for Node.js.
-- **TypeScript**: Typed superset of JavaScript for better code quality.
-- **Prisma**: Modern ORM (Object-Relational Mapping) for database interactions.
-- **PostgreSQL**: Relational database for storing application data.
-- **JWT**: JSON Web Tokens for authentication.
-- **Docker**: Containerization platform for consistent environments.
+L'application sera accessible sur [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## **Feedback**
+## Exécuter les Tests (Optionnel)
 
-Your feedback is valuable to us. If you have suggestions or encounter issues with this guide, please let us know by opening an issue in the repository.
+Pour exécuter les tests et vérifier le bon fonctionnement de l'application :
+
+```bash
+npm run test
+```
+
+- **Options :**
+  - `npm run test:watch` : Exécute les tests en mode veille.
+  - `npm run test:coverage` : Génère un rapport de couverture des tests.
 
 ---
 
-**Thank you for contributing to GemQuest!**
+## Dépannage
+
+### 1. **Erreur : Cannot find module 'plugins/authPlugin'**
+
+**Cause :** Chemins d'importation incorrects dans `src/server.ts`.
+
+**Solution :**
+
+- **Utiliser des chemins relatifs dans les importations.**
+
+    **Avant :**
+
+    ```typescript
+    import { authPlugin } from 'plugins/authPlugin';
+    import { prismaPlugin } from 'plugins/prismaPlugin.';
+    ```
+
+    **Après :**
+
+    ```typescript
+    import authPlugin from './plugins/authPlugin';
+    import prismaPlugin from './plugins/prismaPlugin';
+    ```
+
+- **Vérifier les exportations des plugins :**
+
+    Assurez-vous que les plugins sont exportés par défaut.
+
+    ```typescript
+    // src/plugins/authPlugin.ts
+    export default fp(async (server: FastifyInstance) => { /*...*/ });
+    ```
+
+### 2. **Erreur : ENOENT: no such file or directory, open 'dist/templates/welcome.hbs'**
+
+**Cause :** Les fichiers `.hbs` ne sont pas copiés dans le dossier `dist/templates` lors du build.
+
+**Solution :**
+
+- **Vérifier le script de build dans `package.json` :**
+
+    ```json
+    "scripts": {
+      "build": "tsc && cpx \"src/templates/**/*.hbs\" dist/templates/",
+      // ... autres scripts
+    }
+    ```
+
+- **Assurer que `cpx` est installé :**
+
+    ```bash
+    npm install --save-dev cpx
+    ```
+
+- **Exécuter le build :**
+
+    ```bash
+    npm run build
+    ```
+
+- **Vérifier la présence des templates :**
+
+    ```bash
+    ls dist/templates
+    ```
+
+### 3. **Erreur de Connexion à la Base de Données PostgreSQL**
+
+**Cause :** Mauvaise configuration de `DATABASE_URL` ou service PostgreSQL non démarré.
+
+**Solution :**
+
+- **Vérifier les variables d'environnement :**
+
+    Assurez-vous que `DATABASE_URL` est correctement configuré dans les fichiers `.env`.
+
+- **Assurer que PostgreSQL est en cours d'exécution :**
+
+    Si vous utilisez Docker, vérifiez que le service `db` est actif :
+
+    ```bash
+    docker-compose ps
+    ```
+
+- **Appliquer les Migrations :**
+
+    ```bash
+    npm run migrate:dev
+    ```
+
+### 4. **Problèmes de Configuration SMTP**
+
+**Cause :** Informations d'identification SMTP incorrectes ou réseau bloqué.
+
+**Solution :**
+
+- **Vérifier les variables d'environnement SMTP :**
+
+    Assurez-vous que `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, et `SMTP_PASS` sont correctement configurés dans les fichiers `.env`.
+
+- **Tester la Connectivité SMTP :**
+
+    Utilisez des outils comme **Mailtrap** pour tester la configuration SMTP sans envoyer d'emails réels.
+
+- **Consulter les Logs de l'Application :**
+
+    Vérifiez les logs pour des erreurs spécifiques liées à l'envoi d'emails.
+
+---
+
+## Résumé
+
+Ce guide vous a montré comment configurer et exécuter le backend de GemQuest localement, que vous choisissiez d'utiliser Docker ou non. Voici un récapitulatif des étapes clés :
+
+1. **Cloner le dépôt et installer les dépendances.**
+2. **Configurer les variables d'environnement dans les fichiers `.env`.**
+3. **Utiliser Docker pour conteneuriser l'application ou configurer PostgreSQL localement.**
+4. **Appliquer les migrations et seeders pour initialiser la base de données.**
+5. **Démarrer le serveur en mode production ou développement.**
+6. **Exécuter les tests pour assurer la qualité du code.**
+7. **Résoudre les problèmes courants en suivant la section Dépannage.**
+
+Pour toute assistance supplémentaire ou pour signaler des problèmes, n'hésitez pas à ouvrir une issue sur le dépôt GitHub ou à contacter l'équipe de développement.
+
+---
+
+**Bon développement ! 🚀**
