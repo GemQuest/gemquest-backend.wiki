@@ -1,315 +1,341 @@
-# **Project Structure**
+# Getting Started
 
-Welcome to the **Project Structure** documentation for the **GemQuest Backend**. This page provides a detailed overview of the codebase layout, including explanations of key directories and files. Understanding the project structure will help you navigate the codebase, contribute effectively, and maintain consistency throughout the development process.
+Bienvenue dans le guide de démarrage rapide de GemQuest Backend. Ce guide vous expliquera comment configurer et exécuter le backend localement, soit en utilisant **Docker**, soit sans Docker.
 
----
+## Table des Matières
 
-## **Table of Contents**
-
-1. [Overview](#overview)
-2. [Directory Layout](#directory-layout)
-   - [Root Directory](#root-directory)
-   - [`src/` Directory](#src-directory)
-   - [`prisma/` Directory](#prisma-directory)
-3. [Key Files and Directories](#key-files-and-directories)
-   - [`src/server.ts`](#srcserverts)
-   - [`src/routes/`](#srcroutes)
-   - [`src/plugins/`](#srcplugins)
-   - [`src/utils/`](#srcutils)
-   - [`src/@types/`](#srctypes)
-   - [`prisma/schema.prisma`](#prismaschemaprisma)
-   - [Environment Files](#environment-files)
-   - [Configuration Files](#configuration-files)
-4. [Third-Party Libraries and Frameworks](#third-party-libraries-and-frameworks)
-5. [Development Scripts](#development-scripts)
-6. [Additional Notes](#additional-notes)
-7. [Next Steps](#next-steps)
+1. [Prérequis](#prérequis)
+2. [Cloner le Répertoire](#cloner-le-répertoire)
+3. [Configuration des Variables d'Environnement](#configuration-des-variables-denvironnement)
+4. [Utilisation avec Docker](#utilisation-avec-docker)
+    - [a. Construire et Démarrer les Services](#a-construire-et-démarrer-les-services)
+    - [b. Appliquer les Migrations et Seeder la Base de Données](#b-appliquer-les-migrations-et-seeder-la-base-de-donnees)
+    - [c. Accéder à l'Application](#c-acceder-a-lapplication)
+5. [Utilisation sans Docker](#utilisation-sans-docker)
+    - [a. Installer les Dépendances](#a-installer-les-dependances)
+    - [b. Configurer PostgreSQL Localement](#b-configurer-postgresql-localement)
+    - [c. Appliquer les Migrations et Seeder la Base de Données](#c-appliquer-les-migrations-et-seeder-la-base-de-donnees-1)
+    - [d. Démarrer le Serveur de Développement](#d-demarrer-le-serveur-de-developpement)
+6. [Exécuter les Tests (Optionnel)](#executer-les-tests-optionnel)
+7. [Dépannage](#depotage)
+8. [Résumé](#resume)
 
 ---
 
-## **Overview**
+## Prérequis
 
-The GemQuest backend is organized to promote modularity, scalability, and ease of maintenance. The codebase follows common conventions for Node.js and TypeScript projects, utilizing Fastify for the web framework and Prisma ORM for database interactions.
+Avant de commencer, assurez-vous d'avoir installé les éléments suivants sur votre machine :
+
+- **[Docker](https://docs.docker.com/get-docker/)** & **[Docker Compose](https://docs.docker.com/compose/install/)**
+- **[Git](https://git-scm.com/downloads)**
+- **[Node.js](https://nodejs.org/en/download/)** (pour l'utilisation sans Docker)
+- **[PostgreSQL](https://www.postgresql.org/download/)** (pour l'utilisation sans Docker)
 
 ---
 
-## **Directory Layout**
+## Cloner le Répertoire
 
-Below is the high-level directory structure of the project:
+Clonez le dépôt GitHub de GemQuest Backend et naviguez dans le répertoire du projet :
 
-```
-GemQuest-backend/
-├── dist/
-├── node_modules/
-├── prisma/
-│   ├── migrations/
-│   └── schema.prisma
-├── src/
-│   ├── @types/
-│   │   └── fastify.d.ts
-│   ├── plugins/
-│   │   └── authPlugin.ts
-│   ├── routes/
-│   │   └── auth.ts
-│   ├── utils/
-│   │   └── prisma.ts
-│   └── server.ts
-├── .env.development
-├── .env.production
-├── .gitignore
-├── docker-compose.yml
-├── Dockerfile
-├── package.json
-├── tsconfig.json
-└── README.md
+```bash
+git clone https://github.com/votre-utilisateur/gemquest-backend.git
+cd gemquest-backend
 ```
 
-### **Root Directory**
-
-The root directory contains configuration files, environment files, and the main directories for source code and dependencies.
-
-- **`dist/`**: The compiled JavaScript output from the TypeScript source code. This directory is generated after running the build script.
-- **`node_modules/`**: Contains all the Node.js dependencies installed via `npm` or `yarn`.
-- **`.env.development`, `.env.production`**: Environment variable files for different environments.
-- **`docker-compose.yml`, `Dockerfile`**: Files related to Docker containerization.
-- **`package.json`**: NPM configuration file, including scripts and dependency listings.
-- **`tsconfig.json`**: TypeScript compiler configuration.
-- **`README.md`**: The main documentation file for the repository.
-
-### **`src/` Directory**
-
-Contains the application's source code, organized into subdirectories based on functionality.
-
-- **`server.ts`**: The main entry point of the application where the Fastify server is configured and started.
-- **`routes/`**: Contains route handlers for the application.
-- **`plugins/`**: Custom Fastify plugins used by the application.
-- **`utils/`**: Utility modules and helper functions.
-- **`@types/`**: Custom TypeScript type declarations to augment existing types.
-
-### **`prisma/` Directory**
-
-Holds all Prisma-related files, including the schema and migration files.
-
-- **`schema.prisma`**: The Prisma schema file defining the data models and database configuration.
-- **`migrations/`**: Contains migration files generated by Prisma when changes are made to the schema.
-
 ---
 
-## **Key Files and Directories**
+## Configuration des Variables d'Environnement
 
-Let's delve deeper into the important files and directories.
+Le backend nécessite des variables d'environnement pour fonctionner correctement. Créez les fichiers `.env` nécessaires.
 
-### **`src/server.ts`**
+### a. Créer les Fichiers `.env`
 
-This is the main application file where the Fastify server instance is created and configured.
+- **Environnement de Production (`.env.production`)**
 
-- **Server Initialization**: Creates a Fastify instance with logging enabled.
-- **Plugin Registration**:
-  - Registers core plugins like `fastify-jwt` for JWT authentication and `fastify-formbody` for parsing form data.
-  - Registers custom plugins from the `plugins/` directory.
-- **Route Registration**: Includes routes from the `routes/` directory.
-- **Server Start Function**: Starts the server and listens on the specified port and host.
+    ```env
+    NODE_ENV=production
+    DATABASE_URL=postgresql://postgres:4LUqOgI6yUNUlX22DHMb@db:5432/gemquest
+    JWT_SECRET=your_jwt_secret
+    GEMQUEST_ADMIN_PASS=your_admin_password
+    PROJECT_URL=http://localhost:3000
+    SMTP_HOST=smtp.yourprovider.com
+    SMTP_PORT=465
+    SMTP_SECURE=true
+    SMTP_USER=your_email@yourprovider.com
+    SMTP_PASS=your_smtp_password
+    ```
 
-**Example Excerpt**:
+- **Environnement de Développement (`.env.development`)**
 
-```typescript
-import Fastify from 'fastify';
-import fastifyJwt from '@fastify/jwt';
-import fastifyFormbody from '@fastify/formbody';
-import authPlugin from './plugins/authPlugin';
-import { authRoutes } from './routes/auth';
+    ```env
+    NODE_ENV=development
+    DATABASE_URL=postgresql://postgres:4LUqOgI6yUNUlX22DHMb@db:5432/gemquest
+    JWT_SECRET=your_jwt_secret
+    GEMQUEST_ADMIN_PASS=your_admin_password
+    PROJECT_URL=http://localhost:3000
+    SMTP_HOST=smtp.yourprovider.com
+    SMTP_PORT=465
+    SMTP_SECURE=true
+    SMTP_USER=your_email@yourprovider.com
+    SMTP_PASS=your_smtp_password
+    ```
 
-// Initialize Fastify server
-const server = Fastify({ logger: true });
+### b. Sécuriser les Variables d'Environnement
 
-// Register plugins and routes
-server.register(fastifyFormbody);
-server.register(fastifyJwt, { secret: process.env.JWT_SECRET || 'fallback-secret' });
-server.register(authPlugin);
-server.register(authRoutes, { prefix: '/auth' });
+Assurez-vous que les fichiers `.env` sont **exclus** du contrôle de version en ajoutant les lignes suivantes à votre `.gitignore` :
 
-// Start the server
-server.listen({ port: 3000, host: '0.0.0.0' }, (err, address) => {
-  if (err) {
-    server.log.error(err);
-    process.exit(1);
-  }
-  server.log.info(`Server listening at ${address}`);
-});
+```gitignore
+# .gitignore
+.env*
 ```
 
-### **`src/routes/`**
+---
 
-Contains route handler modules that define the endpoints of the application.
+## Utilisation avec Docker
 
-- **`auth.ts`**: Manages authentication-related routes such as user registration, login, and profile retrieval.
+Docker simplifie le déploiement en conteneurisant l'application et ses dépendances.
 
-**Features**:
+### a. Construire et Démarrer les Services
 
-- Defines RESTful API endpoints.
-- Uses Prisma client for database operations.
-- Applies authentication middleware where necessary.
+1. **Construire et Démarrer les Containers**
 
-### **`src/plugins/`**
+    Dans le répertoire racine du projet, exécutez :
 
-Houses custom Fastify plugins to extend server functionality.
+    ```bash
+    docker-compose up --build
+    ```
 
-- **`authPlugin.ts`**: Adds the `authenticate` decorator to the Fastify instance for JWT verification.
+    - **Flags :**
+      - `--build` : Reconstruit les images Docker.
+      - `-d` : (Optionnel) Exécute les containers en mode détaché.
 
-**Features**:
+2. **Vérifier les Services**
 
-- Enhances Fastify with custom decorators.
-- Promotes code reusability and cleaner route handlers.
+    - **Application Backend :** Accessible sur [http://localhost:3000](http://localhost:3000)
+    - **Base de Données PostgreSQL :** Accessible sur le port `5432`
 
-### **`src/utils/`**
+### b. Appliquer les Migrations et Seeder la Base de Données
 
-Includes utility modules and helper functions used throughout the application.
+Après avoir démarré les services Docker, appliquez les migrations et seeders.
 
-- **`prisma.ts`**: Initializes and exports a singleton instance of the Prisma Client for database interactions.
+1. **Appliquer les Migrations**
 
-**Features**:
+    ```bash
+    docker-compose exec app npm run migrate:dev
+    ```
 
-- Provides a centralized Prisma client instance.
-- Can include middleware for logging or modifying queries.
+2. **Seeder la Base de Données**
 
-### **`src/@types/`**
+    ```bash
+    docker-compose exec app npm run seed
+    ```
 
-Contains custom TypeScript type declarations to augment or extend existing types from third-party libraries.
+### c. Accéder à l'Application
 
-- **`fastify.d.ts`**: Extends Fastify's types to include custom properties or methods, such as the `authenticate` decorator and the `user` property on the `FastifyRequest` object.
+L'application devrait maintenant être en cours d'exécution sur [http://localhost:3000](http://localhost:3000). Vous pouvez utiliser des outils comme **Postman** ou **Insomnia** pour interagir avec les endpoints API.
 
-**Features**:
+---
 
-- Enhances type safety.
-- Ensures TypeScript recognizes custom additions to Fastify.
+## Utilisation sans Docker
 
-**Example Excerpt**:
+Si vous préférez exécuter l'application directement sur votre machine sans conteneurs Docker.
 
-```typescript
-import 'fastify';
+### a. Installer les Dépendances
 
-declare module 'fastify' {
-  interface FastifyInstance {
-    authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
-  }
+Assurez-vous que Node.js est installé, puis installez les dépendances du projet :
 
-  interface FastifyRequest {
-    user: { userId: number; username: string };
-  }
-}
+```bash
+npm install
 ```
 
-### **`prisma/schema.prisma`**
+### b. Configurer PostgreSQL Localement
 
-Defines the data models and database connection settings for Prisma.
+1. **Installer PostgreSQL**
 
-**Features**:
+    Suivez les instructions d'installation pour votre système d'exploitation depuis [PostgreSQL Downloads](https://www.postgresql.org/download/).
 
-- **Data Source**: Specifies the database provider and connection URL.
-- **Generator**: Configures the Prisma Client generator.
-- **Models**: Defines the entities in the application, such as `User`.
+2. **Créer la Base de Données**
 
-**Example Excerpt**:
+    Connectez-vous à PostgreSQL et créez la base de données :
 
-```prisma
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
+    ```sql
+    CREATE DATABASE gemquest;
+    ```
 
-generator client {
-  provider = "prisma-client-js"
-}
+3. **Configurer les Variables d'Environnement**
 
-model User {
-  id        Int      @id @default(autoincrement())
-  username  String   @unique
-  password  String
-  createdAt DateTime @default(now())
-}
+    Assurez-vous que `DATABASE_URL` dans vos fichiers `.env.development` pointe vers votre instance PostgreSQL locale.
+
+    Exemple :
+
+    ```env
+    DATABASE_URL=postgresql://postgres:4LUqOgI6yUNUlX22DHMb@localhost:5432/gemquest
+    ```
+
+### c. Appliquer les Migrations et Seeder la Base de Données
+
+1. **Appliquer les Migrations**
+
+    ```bash
+    npm run migrate:dev
+    ```
+
+2. **Seeder la Base de Données**
+
+    ```bash
+    npm run seed
+    ```
+
+### d. Démarrer le Serveur de Développement
+
+Lancez le serveur en mode développement :
+
+```bash
+npm run dev
 ```
 
-### **Environment Files**
-
-- **`.env.development`**: Contains environment variables for the development environment.
-- **`.env.production`**: Contains environment variables for the production environment.
-
-**Common Variables**:
-
-- `JWT_SECRET`: Secret key used for signing JWT tokens.
-- `DATABASE_URL`: Connection string for the PostgreSQL database.
-
-**Security Note**:
-
-- **Do not** commit actual `.env` files with sensitive information to version control.
-- Use example files like `.env.development.example` to show required variables without exposing secrets.
-
-### **Configuration Files**
-
-- **`package.json`**: Lists project dependencies, scripts, and metadata.
-- **`tsconfig.json`**: Configures TypeScript compiler options.
-- **`docker-compose.yml`**: Defines services for Docker Compose, including the application and database.
-- **`Dockerfile`**: Instructions to build a Docker image for the application.
-- **`.gitignore`**: Specifies intentionally untracked files to ignore in Git repositories.
+L'application sera accessible sur [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## **Third-Party Libraries and Frameworks**
+## Exécuter les Tests (Optionnel)
 
-- **Fastify**: A fast and low-overhead web framework for Node.js.
-- **TypeScript**: A strongly typed programming language that builds on JavaScript.
-- **Prisma ORM**: An Object-Relational Mapping tool for seamless database interactions.
-- **PostgreSQL**: A powerful, open-source relational database system.
-- **JWT**: JSON Web Tokens for secure authentication.
-- **bcryptjs**: Library for hashing passwords.
-- **dotenv-flow**: Manages environment variables across different environments.
-- **fastify-plugin**: Allows the reuse of Fastify plugins.
-- **@fastify/jwt**: Fastify plugin for JWT authentication.
-- **@fastify/formbody**: Parses URL-encoded form bodies.
+Pour exécuter les tests et vérifier le bon fonctionnement de l'application :
 
----
+```bash
+npm run test
+```
 
-## **Development Scripts**
-
-Defined in the `package.json` file under the `"scripts"` section.
-
-- **`npm run build`**: Compiles TypeScript code into JavaScript (output to `dist/` directory).
-- **`npm run dev`**: Runs the application in development mode using `ts-node`.
-- **`npm run start`**: Starts the compiled application in production mode.
-- **`npm run migrate:dev`**: Runs Prisma migrations in development environment.
-- **`npm run migrate:prod`**: Runs Prisma migrations in production environment.
-- **`npm run generate`**: Generates the Prisma client based on the schema.
-- **`npm run lint`**: Runs ESLint to analyze code for potential errors and enforce coding standards.
-- **`npm run lint:fix`**: Automatically fixes fixable linting errors.
-- **`npm run format`**: Formats code using Prettier.
-- **`npm run type-check`**: Checks for TypeScript type errors without emitting output.
+- **Options :**
+  - `npm run test:watch` : Exécute les tests en mode veille.
+  - `npm run test:coverage` : Génère un rapport de couverture des tests.
 
 ---
 
-## **Additional Notes**
+## Dépannage
 
-- **Docker Support**: The project includes `Dockerfile` and `docker-compose.yml` for containerizing the application and database.
-  - **Dockerfile**: Multi-stage build to optimize the final image size.
-  - **docker-compose.yml**: Defines services for both the application and PostgreSQL database, facilitating easy setup.
-- **Testing**: *(Upcoming)* The project aims to include unit and integration tests using frameworks like Jest or Mocha.
-- **Logging**: Fastify's built-in logger is enabled for better debugging and monitoring.
-- **Error Handling**: Global error handling strategies should be implemented to manage exceptions gracefully.
-- **Security Considerations**:
-  - Ensure environment variables are securely managed.
-  - Regularly update dependencies to patch vulnerabilities.
-  - Implement input validation to prevent injection attacks.
+### 1. **Erreur : Cannot find module 'plugins/authPlugin'**
+
+**Cause :** Chemins d'importation incorrects dans `src/server.ts`.
+
+**Solution :**
+
+- **Utiliser des chemins relatifs dans les importations.**
+
+    **Avant :**
+
+    ```typescript
+    import { authPlugin } from 'plugins/authPlugin';
+    import { prismaPlugin } from 'plugins/prismaPlugin.';
+    ```
+
+    **Après :**
+
+    ```typescript
+    import authPlugin from './plugins/authPlugin';
+    import prismaPlugin from './plugins/prismaPlugin';
+    ```
+
+- **Vérifier les exportations des plugins :**
+
+    Assurez-vous que les plugins sont exportés par défaut.
+
+    ```typescript
+    // src/plugins/authPlugin.ts
+    export default fp(async (server: FastifyInstance) => { /*...*/ });
+    ```
+
+### 2. **Erreur : ENOENT: no such file or directory, open 'dist/templates/welcome.hbs'**
+
+**Cause :** Les fichiers `.hbs` ne sont pas copiés dans le dossier `dist/templates` lors du build.
+
+**Solution :**
+
+- **Vérifier le script de build dans `package.json` :**
+
+    ```json
+    "scripts": {
+      "build": "tsc && cpx \"src/templates/**/*.hbs\" dist/templates/",
+      // ... autres scripts
+    }
+    ```
+
+- **Assurer que `cpx` est installé :**
+
+    ```bash
+    npm install --save-dev cpx
+    ```
+
+- **Exécuter le build :**
+
+    ```bash
+    npm run build
+    ```
+
+- **Vérifier la présence des templates :**
+
+    ```bash
+    ls dist/templates
+    ```
+
+### 3. **Erreur de Connexion à la Base de Données PostgreSQL**
+
+**Cause :** Mauvaise configuration de `DATABASE_URL` ou service PostgreSQL non démarré.
+
+**Solution :**
+
+- **Vérifier les variables d'environnement :**
+
+    Assurez-vous que `DATABASE_URL` est correctement configuré dans les fichiers `.env`.
+
+- **Assurer que PostgreSQL est en cours d'exécution :**
+
+    Si vous utilisez Docker, vérifiez que le service `db` est actif :
+
+    ```bash
+    docker-compose ps
+    ```
+
+- **Appliquer les Migrations :**
+
+    ```bash
+    npm run migrate:dev
+    ```
+
+### 4. **Problèmes de Configuration SMTP**
+
+**Cause :** Informations d'identification SMTP incorrectes ou réseau bloqué.
+
+**Solution :**
+
+- **Vérifier les variables d'environnement SMTP :**
+
+    Assurez-vous que `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, et `SMTP_PASS` sont correctement configurés dans les fichiers `.env`.
+
+- **Tester la Connectivité SMTP :**
+
+    Utilisez des outils comme **Mailtrap** pour tester la configuration SMTP sans envoyer d'emails réels.
+
+- **Consulter les Logs de l'Application :**
+
+    Vérifiez les logs pour des erreurs spécifiques liées à l'envoi d'emails.
 
 ---
 
-## **Next Steps**
+## Résumé
 
-- **Explore the Codebase**: Navigate through the directories and familiarize yourself with the code.
-- **Set Up the Development Environment**: Follow the [Getting Started](Getting-Started) guide to run the application locally.
-- **Understand the API**: Review the [API Documentation](API-Documentation) to learn about available endpoints and how to interact with them.
-- **Contribute**: Check out the [Contribution Guidelines](Contribution-Guidelines) if you're interested in contributing to the project.
+Ce guide vous a montré comment configurer et exécuter le backend de GemQuest localement, que vous choisissiez d'utiliser Docker ou non. Voici un récapitulatif des étapes clés :
+
+1. **Cloner le dépôt et installer les dépendances.**
+2. **Configurer les variables d'environnement dans les fichiers `.env`.**
+3. **Utiliser Docker pour conteneuriser l'application ou configurer PostgreSQL localement.**
+4. **Appliquer les migrations et seeders pour initialiser la base de données.**
+5. **Démarrer le serveur en mode production ou développement.**
+6. **Exécuter les tests pour assurer la qualité du code.**
+7. **Résoudre les problèmes courants en suivant la section Dépannage.**
+
+Pour toute assistance supplémentaire ou pour signaler des problèmes, n'hésitez pas à ouvrir une issue sur le dépôt GitHub ou à contacter l'équipe de développement.
 
 ---
 
-**Feel free to reach out if you have any questions or need further assistance navigating the project structure. Happy coding!**
-
----
+**Bon développement ! 🚀**
