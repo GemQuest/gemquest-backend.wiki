@@ -36,7 +36,7 @@ Avant de commencer, assurez-vous d'avoir installé les éléments suivants sur v
 Clonez le dépôt GitHub de GemQuest Backend et naviguez dans le répertoire du projet :
 
 ```bash
-git clone https://github.com/votre-utilisateur/gemquest-backend.git
+git clone https://github.com/GemQuest/gemquest-backend.git
 cd gemquest-backend
 ```
 
