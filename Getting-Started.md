@@ -1,5 +1,3 @@
-# Getting Started
-
 Bienvenue dans le guide de démarrage rapide de GemQuest Backend. Ce guide vous expliquera comment configurer et exécuter le backend localement, soit en utilisant **Docker**, soit sans Docker.
 
 ## Table des Matières
